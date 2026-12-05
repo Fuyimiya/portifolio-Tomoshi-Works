@@ -1,0 +1,6 @@
+{
+  "name": "TOMOSHI WORKS — Estúdio Criativo & Mangá",
+  "description": "Site oficial da Tomoshi Works. Histórias originais, mangás, ilustrações e conteúdos dedicados à cultura dos animes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

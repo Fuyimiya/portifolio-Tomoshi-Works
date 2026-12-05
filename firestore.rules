@@ -1,0 +1,1108 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0 / Safety Net: Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isEmailVerified() && request.auth.uid == userId;
+    }
+
+    function isBootstrapOwner() {
+      return isEmailVerified()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'josuerodrigues238239@gmail.com';
+    }
+
+    function isRevokedInAdminsDb() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == false;
+    }
+
+    function isClaimAdmin() {
+      return isEmailVerified()
+        && (
+          request.auth.token.admin == true
+          || (
+            request.auth.token.role is string
+            && request.auth.token.role in ['owner', 'admin']
+          )
+        );
+    }
+
+    function isDbAdmin() {
+      return isEmailVerified()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+
+    function isAdmin() {
+      return !isRevokedInAdminsDb() && (isClaimAdmin() || isDbAdmin() || isBootstrapOwner());
+    }
+
+    // Entity Blueprint Validation: UserPreferences
+    function isValidUserPreferences(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'fontScale',
+          'highContrast',
+          'lightReadingMode',
+          'dyslexicSpacing',
+          'reduceMotion',
+          'highlightFocus',
+          'grayscale',
+          'readingGuide',
+          'vlibrasEnabled',
+          'speechRate',
+          'hqLastPage',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'fontScale',
+          'highContrast',
+          'lightReadingMode',
+          'dyslexicSpacing',
+          'reduceMotion',
+          'highlightFocus',
+          'grayscale',
+          'readingGuide',
+          'vlibrasEnabled',
+          'speechRate',
+          'hqLastPage',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && (data.fontScale is int || data.fontScale is float)
+        && data.fontScale >= 80 && data.fontScale <= 160
+        && data.highContrast is bool
+        && data.lightReadingMode is bool
+        && data.dyslexicSpacing is bool
+        && data.reduceMotion is bool
+        && data.highlightFocus is bool
+        && data.grayscale is bool
+        && data.readingGuide is bool
+        && data.vlibrasEnabled is bool
+        && (data.speechRate is int || data.speechRate is float)
+        && data.speechRate >= 0.75 && data.speechRate <= 1.5
+        && (data.hqLastPage is int || data.hqLastPage is float)
+        && data.hqLastPage >= 0 && data.hqLastPage <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint Validation: ProjectBookmark
+    function isValidProjectBookmark(data, userId, projectId) {
+      return data.keys().hasAll([
+          'uid',
+          'projectId',
+          'projectTitle',
+          'subject',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'projectId',
+          'projectTitle',
+          'subject',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.projectId is string && data.projectId.size() >= 1 && data.projectId.size() <= 128
+        && data.projectId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.projectId == projectId
+        && data.projectTitle is string && data.projectTitle.size() >= 1 && data.projectTitle.size() <= 160
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 120
+        && data.note is string && data.note.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint Validation: StudioAdmin
+    function isValidStudioAdmin(data, adminUid) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'displayName',
+          'role',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'role',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == adminUid
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.role is string && data.role in ['owner', 'admin']
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint Validation: StudioSettings
+    function isValidStudioSettings(data, settingId) {
+      return data.keys().hasAll([
+          'id',
+          'name',
+          'tagline',
+          'heroBannerSubtitle',
+          'heroBannerTitle',
+          'heroDescription',
+          'heroCoverImage',
+          'aboutTitle',
+          'aboutText',
+          'creator',
+          'creatorImage',
+          'bioLine1',
+          'bioLine2',
+          'area',
+          'identity',
+          'footerQuote',
+          'copyright',
+          'published',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'name',
+          'tagline',
+          'heroBannerSubtitle',
+          'heroBannerTitle',
+          'heroDescription',
+          'heroCoverImage',
+          'aboutTitle',
+          'aboutText',
+          'creator',
+          'creatorImage',
+          'bioLine1',
+          'bioLine2',
+          'area',
+          'identity',
+          'footerQuote',
+          'copyright',
+          'published',
+          'updatedAt'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.id == settingId
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 220
+        && data.heroBannerSubtitle is string && data.heroBannerSubtitle.size() <= 120
+        && data.heroBannerTitle is string && data.heroBannerTitle.size() <= 160
+        && data.heroDescription is string && data.heroDescription.size() >= 10 && data.heroDescription.size() <= 1200
+        && data.heroCoverImage is string && data.heroCoverImage.size() <= 500
+        && data.aboutTitle is string && data.aboutTitle.size() >= 2 && data.aboutTitle.size() <= 140
+        && data.aboutText is string && data.aboutText.size() >= 10 && data.aboutText.size() <= 2000
+        && data.creator is string && data.creator.size() >= 2 && data.creator.size() <= 100
+        && data.creatorImage is string && data.creatorImage.size() <= 500
+        && data.bioLine1 is string && data.bioLine1.size() <= 160
+        && data.bioLine2 is string && data.bioLine2.size() <= 220
+        && data.area is string && data.area.size() >= 2 && data.area.size() <= 140
+        && data.identity is string && data.identity.size() >= 2 && data.identity.size() <= 140
+        && data.footerQuote is string && data.footerQuote.size() >= 2 && data.footerQuote.size() <= 220
+        && data.copyright is string && data.copyright.size() >= 2 && data.copyright.size() <= 160
+        && data.published is bool
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint Validation: FatecProjectRecord
+    function isValidFatecProject(data, projectId) {
+      return data.keys().hasAll([
+          'id',
+          'title',
+          'subtitle',
+          'category',
+          'subject',
+          'professor',
+          'course',
+          'institution',
+          'author',
+          'description',
+          'highlights',
+          'technologies',
+          'codeSnippet',
+          'codeLanguage',
+          'diagramImage',
+          'galleryImages',
+          'pdfPath',
+          'githubUrl',
+          'date',
+          'published',
+          'displayOrder',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'title',
+          'subtitle',
+          'category',
+          'subject',
+          'professor',
+          'course',
+          'institution',
+          'author',
+          'description',
+          'highlights',
+          'technologies',
+          'codeSnippet',
+          'codeLanguage',
+          'diagramImage',
+          'galleryImages',
+          'pdfPath',
+          'githubUrl',
+          'date',
+          'published',
+          'displayOrder',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.id == projectId
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 180
+        && data.subtitle is string && data.subtitle.size() <= 240
+        && data.category is string && data.category in [
+          'Bancos de Dados & SQL',
+          'Engenharia de Software & Modelagem',
+          'Design Digital & Front-End',
+          'Programação Web & Back-End',
+          'Inteligência Artificial & Computação Visual',
+          'Segurança da Informação & Redes',
+          'Encontrabilidade & Arquitetura da Informação',
+          'Lógica de Programação & Algoritmos'
+        ]
+        && data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 140
+        && data.professor is string && data.professor.size() <= 120
+        && data.course is string && data.course.size() >= 2 && data.course.size() <= 140
+        && data.institution is string && data.institution.size() >= 2 && data.institution.size() <= 140
+        && data.author is string && data.author.size() >= 2 && data.author.size() <= 140
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 3000
+        && data.highlights is list && data.highlights.size() <= 12
+        && (data.highlights.size() == 0 || (data.highlights[0] is string && data.highlights[0].size() <= 240))
+        && data.technologies is list && data.technologies.size() <= 15
+        && (data.technologies.size() == 0 || (data.technologies[0] is string && data.technologies[0].size() <= 60))
+        && data.codeSnippet is string && data.codeSnippet.size() <= 8000
+        && data.codeLanguage is string && data.codeLanguage.size() <= 40
+        && data.diagramImage is string && data.diagramImage.size() <= 500
+        && data.galleryImages is list && data.galleryImages.size() <= 20
+        && (data.galleryImages.size() == 0 || (data.galleryImages[0] is string && data.galleryImages[0].size() <= 500))
+        && data.pdfPath is string && data.pdfPath.size() <= 500
+        && data.githubUrl is string && data.githubUrl.size() <= 500
+        && data.date is string && data.date.size() <= 40
+        && data.published is bool
+        && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint Validation: SocialLinkRecord
+    function isValidSocialLink(data, linkId) {
+      return data.keys().hasAll([
+          'id',
+          'name',
+          'platform',
+          'group',
+          'url',
+          'handle',
+          'description',
+          'ctaText',
+          'isPrimary',
+          'published',
+          'displayOrder',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'name',
+          'platform',
+          'group',
+          'url',
+          'handle',
+          'description',
+          'ctaText',
+          'isPrimary',
+          'published',
+          'displayOrder',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.id == linkId
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.platform is string && data.platform in ['YouTube', 'Instagram', 'TikTok', 'Kwai', 'GitHub', 'Outro']
+        && data.group is string && data.group in ['professional', 'channel', 'editorial', 'partner']
+        && data.url is string && data.url.size() >= 5 && data.url.size() <= 500
+        && data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 100
+        && data.description is string && data.description.size() <= 400
+        && data.ctaText is string && data.ctaText.size() >= 1 && data.ctaText.size() <= 80
+        && data.isPrimary is bool
+        && data.published is bool
+        && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint Validation: NewsletterSubscriber
+    function isValidSubscriber(data) {
+      return data.keys().hasAll([
+          'email',
+          'source',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'email',
+          'source',
+          'createdAt'
+        ])
+        && data.email is string
+        && data.email.size() >= 5 && data.email.size() <= 160
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.source is string
+        && data.source.size() >= 1 && data.source.size() <= 40
+        && data.createdAt is timestamp;
+    }
+
+    // Entity Blueprint Validation: StudioProposal
+    function isValidProposal(data) {
+      return data.keys().hasAll([
+          'senderName',
+          'senderEmail',
+          'proposalType',
+          'message',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'senderName',
+          'senderEmail',
+          'proposalType',
+          'message',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 120
+        && data.senderEmail is string && data.senderEmail.size() >= 5 && data.senderEmail.size() <= 160
+        && data.senderEmail.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.proposalType is string && data.proposalType.size() >= 1 && data.proposalType.size() <= 60
+        && data.proposalType in [
+          'Parceria ou Divulgação',
+          'Projeto em Mangá / Roteiro',
+          'Comissão de Ilustração',
+          'Conteúdo para Animes',
+          'Outro'
+        ]
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 2000
+        && data.status is string && data.status in ['nova', 'em_analise', 'respondida']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint Validation: WorkComment
+    function isValidWorkComment(data) {
+      return data.keys().hasAll([
+          'uid',
+          'authorName',
+          'workId',
+          'rating',
+          'content',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'authorName',
+          'workId',
+          'rating',
+          'content',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.workId is string && data.workId.size() >= 1 && data.workId.size() <= 80
+        && data.workId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.content is string && data.content.size() >= 3 && data.content.size() <= 600
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint Validation: StudioWork
+    function isValidStudioWork(data, workId) {
+      return data.keys().hasAll([
+          'id',
+          'title',
+          'japaneseTitle',
+          'category',
+          'tagline',
+          'synopsis',
+          'coverImage',
+          'status',
+          'stage',
+          'genres',
+          'published',
+          'displayOrder',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'title',
+          'japaneseTitle',
+          'category',
+          'tagline',
+          'synopsis',
+          'coverImage',
+          'status',
+          'stage',
+          'genres',
+          'published',
+          'displayOrder',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.id == workId
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 140
+        && data.japaneseTitle is string && data.japaneseTitle.size() <= 140
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 80
+        && data.tagline is string && data.tagline.size() <= 220
+        && data.synopsis is string && data.synopsis.size() >= 10 && data.synopsis.size() <= 2500
+        && data.coverImage is string && data.coverImage.size() <= 500
+        && data.status is string && data.status in ['Obra Principal', 'Em Desenvolvimento', 'Conceito', 'Publicado']
+        && data.stage is string && data.stage.size() <= 120
+        && data.genres is list && data.genres.size() <= 8
+        && (data.genres.size() == 0 || (data.genres[0] is string && data.genres[0].size() <= 40))
+        && data.published is bool
+        && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint Validation: StudioCharacter
+    function isValidStudioCharacter(data, characterId) {
+      return data.keys().hasAll([
+          'id',
+          'workId',
+          'name',
+          'japaneseName',
+          'role',
+          'description',
+          'imageUrl',
+          'traits',
+          'published',
+          'displayOrder',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'workId',
+          'name',
+          'japaneseName',
+          'role',
+          'description',
+          'imageUrl',
+          'traits',
+          'published',
+          'displayOrder',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.id == characterId
+        && data.workId is string && data.workId.size() >= 1 && data.workId.size() <= 80
+        && data.workId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.japaneseName is string && data.japaneseName.size() <= 120
+        && data.role is string && data.role.size() >= 2 && data.role.size() <= 160
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 1500
+        && data.imageUrl is string && data.imageUrl.size() <= 500
+        && data.traits is list && data.traits.size() <= 10
+        && (data.traits.size() == 0 || (data.traits[0] is string && data.traits[0].size() <= 120))
+        && data.published is bool
+        && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint Validation: StudioArticle
+    function isValidStudioArticle(data, articleId) {
+      return data.keys().hasAll([
+          'id',
+          'title',
+          'subtitle',
+          'category',
+          'summary',
+          'content',
+          'coverImage',
+          'authorName',
+          'readTimeMinutes',
+          'tags',
+          'published',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'title',
+          'subtitle',
+          'category',
+          'summary',
+          'content',
+          'coverImage',
+          'authorName',
+          'readTimeMinutes',
+          'tags',
+          'published',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.id == articleId
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+        && data.subtitle is string && data.subtitle.size() <= 220
+        && data.category is string && data.category in [
+          'Bastidores',
+          'Processo Criativo',
+          'Lore & Universo',
+          'Anúncio Oficial',
+          'Artigo Técnico'
+        ]
+        && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 500
+        && data.content is string && data.content.size() >= 20 && data.content.size() <= 8000
+        && data.coverImage is string && data.coverImage.size() <= 500
+        && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80
+        && data.readTimeMinutes is int && data.readTimeMinutes >= 1 && data.readTimeMinutes <= 120
+        && data.tags is list && data.tags.size() <= 8
+        && (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() <= 40))
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint Validation: AuditLogEntry
+    function isValidAuditLog(data) {
+      return data.keys().hasAll([
+          'actorUid',
+          'actorEmail',
+          'actorName',
+          'entityType',
+          'entityId',
+          'entityTitle',
+          'action',
+          'details',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'actorUid',
+          'actorEmail',
+          'actorName',
+          'entityType',
+          'entityId',
+          'entityTitle',
+          'action',
+          'details',
+          'createdAt'
+        ])
+        && data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128
+        && data.actorUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.actorUid == request.auth.uid
+        && data.actorEmail is string && data.actorEmail.size() >= 5 && data.actorEmail.size() <= 160
+        && data.actorEmail.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.actorEmail.lower() == request.auth.token.email.lower()
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 80
+        && data.entityType is string && data.entityType in [
+          'work',
+          'character',
+          'article',
+          'settings',
+          'fatec_project',
+          'social_link',
+          'admin'
+        ]
+        && data.entityId is string && data.entityId.size() >= 1 && data.entityId.size() <= 80
+        && data.entityId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.entityTitle is string && data.entityTitle.size() >= 1 && data.entityTitle.size() <= 160
+        && data.action is string && data.action in ['create', 'update', 'publish', 'unpublish', 'delete', 'seed']
+        && data.details is string && data.details.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    // Collection: /users/{userId}
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserPreferences(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserPreferences(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'fontScale',
+            'highContrast',
+            'lightReadingMode',
+            'dyslexicSpacing',
+            'reduceMotion',
+            'highlightFocus',
+            'grayscale',
+            'readingGuide',
+            'vlibrasEnabled',
+            'speechRate',
+            'updatedAt'
+          ])
+          ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'hqLastPage',
+            'updatedAt'
+          ])
+          ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'fontScale',
+            'highContrast',
+            'lightReadingMode',
+            'dyslexicSpacing',
+            'reduceMotion',
+            'highlightFocus',
+            'grayscale',
+            'readingGuide',
+            'vlibrasEnabled',
+            'speechRate',
+            'hqLastPage',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // Subcollection: /users/{userId}/bookmarks/{projectId}
+      match /bookmarks/{projectId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(projectId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.uid == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(projectId)
+          && isValidProjectBookmark(incoming(), userId, projectId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(projectId)
+          && isValidProjectBookmark(incoming(), userId, projectId)
+          && incoming().uid == existing().uid
+          && incoming().projectId == existing().projectId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid
+          && incoming().diff(existing()).affectedKeys().hasOnly(['note', 'updatedAt']);
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(projectId);
+      }
+    }
+
+    // Collection: /admins/{adminUid} (Database-backed RBAC roles)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isVerifiedOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(adminUid)
+        && isAdmin()
+        && isValidStudioAdmin(incoming(), adminUid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(adminUid)
+        && isAdmin()
+        && isValidStudioAdmin(incoming(), adminUid)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email',
+          'displayName',
+          'role',
+          'active',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(adminUid)
+        && isAdmin()
+        && adminUid != request.auth.uid;
+    }
+
+    // Collection: /studio_settings/{settingId} (Studio identity, texts & images)
+    match /studio_settings/{settingId} {
+      allow get: if isValidId(settingId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(settingId)
+        && isValidStudioSettings(incoming(), settingId)
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(settingId)
+        && isValidStudioSettings(incoming(), settingId)
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'tagline',
+          'heroBannerSubtitle',
+          'heroBannerTitle',
+          'heroDescription',
+          'heroCoverImage',
+          'aboutTitle',
+          'aboutText',
+          'creator',
+          'creatorImage',
+          'bioLine1',
+          'bioLine2',
+          'area',
+          'identity',
+          'footerQuote',
+          'copyright',
+          'published',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // Collection: /fatec_projects/{projectId} (Academic portfolio CMS)
+    match /fatec_projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(projectId)
+        && isValidFatecProject(incoming(), projectId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(projectId)
+        && isValidFatecProject(incoming(), projectId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'subtitle',
+          'category',
+          'subject',
+          'professor',
+          'course',
+          'institution',
+          'author',
+          'description',
+          'highlights',
+          'technologies',
+          'codeSnippet',
+          'codeLanguage',
+          'diagramImage',
+          'galleryImages',
+          'pdfPath',
+          'githubUrl',
+          'date',
+          'published',
+          'displayOrder',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    // Collection: /social_links/{linkId} (Official social channels CMS)
+    match /social_links/{linkId} {
+      allow get: if isValidId(linkId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(linkId)
+        && isValidSocialLink(incoming(), linkId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(linkId)
+        && isValidSocialLink(incoming(), linkId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'platform',
+          'group',
+          'url',
+          'handle',
+          'description',
+          'ctaText',
+          'isPrimary',
+          'published',
+          'displayOrder',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(linkId);
+    }
+
+    // Collection: /subscribers/{subscriberId} (PII restricted strictly to studio admin)
+    match /subscribers/{subscriberId} {
+      allow get: if isAdmin() && isValidId(subscriberId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(subscriberId)
+        && isValidSubscriber(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(subscriberId);
+    }
+
+    // Collection: /proposals/{proposalId} (PII restricted strictly to studio admin)
+    match /proposals/{proposalId} {
+      allow get: if isAdmin() && isValidId(proposalId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(proposalId)
+        && isValidProposal(incoming())
+        && incoming().status == 'nova'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(proposalId)
+        && isValidProposal(incoming())
+        && incoming().senderName == existing().senderName
+        && incoming().senderEmail == existing().senderEmail
+        && incoming().proposalType == existing().proposalType
+        && incoming().message == existing().message
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(proposalId);
+    }
+
+    // Collection: /comments/{commentId} (Public non-PII reader reviews)
+    match /comments/{commentId} {
+      allow get: if isValidId(commentId);
+      allow list: if true;
+
+      allow create: if isEmailVerified()
+        && isValidId(commentId)
+        && isValidWorkComment(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isEmailVerified()
+        && isValidId(commentId)
+        && existing().uid == request.auth.uid
+        && isValidWorkComment(incoming())
+        && incoming().uid == existing().uid
+        && incoming().workId == existing().workId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'content', 'updatedAt']);
+
+      allow delete: if isValidId(commentId)
+        && ((isEmailVerified() && existing().uid == request.auth.uid) || isAdmin());
+    }
+
+    // Collection: /works/{workId} (Published works public; full CRUD & drafts admin-only)
+    match /works/{workId} {
+      allow get: if isValidId(workId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(workId)
+        && isValidStudioWork(incoming(), workId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(workId)
+        && isValidStudioWork(incoming(), workId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'japaneseTitle',
+          'category',
+          'tagline',
+          'synopsis',
+          'coverImage',
+          'status',
+          'stage',
+          'genres',
+          'published',
+          'displayOrder',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(workId);
+    }
+
+    // Collection: /characters/{characterId} (Published characters public; full CRUD & drafts admin-only)
+    match /characters/{characterId} {
+      allow get: if isValidId(characterId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(characterId)
+        && isValidStudioCharacter(incoming(), characterId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(characterId)
+        && isValidStudioCharacter(incoming(), characterId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'workId',
+          'name',
+          'japaneseName',
+          'role',
+          'description',
+          'imageUrl',
+          'traits',
+          'published',
+          'displayOrder',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(characterId);
+    }
+
+    // Collection: /articles/{articleId} (Published articles public; full CRUD & drafts admin-only)
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(articleId)
+        && isValidStudioArticle(incoming(), articleId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(articleId)
+        && isValidStudioArticle(incoming(), articleId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'subtitle',
+          'category',
+          'summary',
+          'content',
+          'coverImage',
+          'authorName',
+          'readTimeMinutes',
+          'tags',
+          'published',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(articleId);
+    }
+
+    // Collection: /audit_logs/{logId} (Immutable admin audit trail)
+    match /audit_logs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(logId)
+        && isValidAuditLog(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

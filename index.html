@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TOMOSHI WORKS — Estúdio Criativo & Mangá</title>
+    <meta name="description" content="Um universo criativo dedicado a mangás, animes, ilustrações e histórias originais. Conheça as obras de Tomoshi Works." />
+    <meta property="og:title" content="TOMOSHI WORKS — Estúdio Criativo & Mangá" />
+    <meta property="og:description" content="Histórias que ganham vida através da arte. Mangás, animes e criação de histórias originais." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TOMOSHI WORKS" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="TOMOSHI WORKS — Estúdio Criativo & Mangá" />
+    <meta name="twitter:description" content="Histórias que ganham vida através da arte. Mangás, animes e criação de histórias originais." />
+
+    <!-- Google Fonts: Cinzel & Plus Jakarta Sans & Noto Serif JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Noto+Serif+JP:wght@400;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CreativeWorkSeries",
+      "name": "TOMOSHI WORKS",
+      "author": {
+        "@type": "Person",
+        "name": "Tomoshi"
+      },
+      "description": "Estúdio criativo independente voltado à criação de histórias originais, mangás, ilustrações e cultura anime.",
+      "genre": "Dark Fantasy, Manga, Anime"
+    }
+    </script>
+  </head>
+  <body class="bg-[#070709] text-[#e6e6ed] antialiased selection:bg-purple-900/60 selection:text-white">
+    <div id="root"></div>
+    <div id="vlibras-widget-root">
+      <!-- Início do Widget VLibras -->
+      <div vw class="enabled">
+        <div vw-access-button class="active"></div>
+        <div vw-plugin-wrapper>
+          <div class="vw-plugin-top-wrapper"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      window.VLibrasWidget = {
+        path: 'https://vlibras.gov.br/app',
+        position: 'L',
+        opacity: 0.95
+      };
+
+      // Evita que o VLibras reabra automaticamente travado após recarregar
+      try {
+        var savedVlibras = localStorage.getItem('@vlibras-widget');
+        if (savedVlibras && savedVlibras.indexOf('"isOpen":true') !== -1) {
+          localStorage.setItem('@vlibras-widget', savedVlibras.replace('"isOpen":true', '"isOpen":false'));
+        }
+      } catch (e) {}
+    </script>
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script>
+      if (window.VLibras && window.VLibras.Widget) {
+        new window.VLibras.Widget({
+          rootPath: 'https://vlibras.gov.br/app',
+          position: 'L',
+          opacity: 0.95
+        });
+      }
+
+      var vlibrasSolicitado = false;
+
+      function abrirJanelaVLibras() {
+        vlibrasSolicitado = true;
+        var appRoot = document.getElementById('vlibras-app-root');
+        if (appRoot) {
+          delete appRoot.dataset.closedByUser;
+          appRoot.style.display = '';
+          appRoot.style.pointerEvents = '';
+          appRoot.dataset.active = 'true';
+        }
+        var janelaBranca = document.querySelector('div[vw-plugin-wrapper]');
+        if (janelaBranca) {
+          janelaBranca.style.display = 'block';
+          janelaBranca.classList.add('active');
+        }
+        if (window.VLibrasWidget && typeof window.VLibrasWidget.open === 'function') {
+          window.VLibrasWidget.open();
+        } else {
+          var aw = document.getElementById('vlibras-access-wrapper');
+          var shadowBtn = aw && aw.shadowRoot && aw.shadowRoot.getElementById('vlibras-button');
+          if (shadowBtn) {
+            shadowBtn.click();
+          } else {
+            var oldBtn = document.querySelector('div[vw-access-button]');
+            if (oldBtn) oldBtn.click();
+          }
+        }
+      }
+
+      function fecharJanelaVLibras() {
+        vlibrasSolicitado = false;
+        var appRoot = document.getElementById('vlibras-app-root');
+        if (appRoot) {
+          appRoot.dataset.closedByUser = 'true';
+          appRoot.dataset.active = 'false';
+          appRoot.style.display = 'none';
+          appRoot.style.pointerEvents = 'none';
+        }
+        var janelaBranca = document.querySelector('div[vw-plugin-wrapper]');
+        if (janelaBranca) {
+          janelaBranca.classList.remove('active');
+          janelaBranca.style.display = 'none';
+        }
+        try {
+          var saved = localStorage.getItem('@vlibras-widget');
+          if (saved) {
+            localStorage.setItem('@vlibras-widget', saved.replace('"isOpen":true', '"isOpen":false'));
+          }
+        } catch (e) {}
+      }
+
+      window.abrirJanelaVLibras = abrirJanelaVLibras;
+      window.fecharJanelaVLibras = fecharJanelaVLibras;
+
+      // Mantém #vlibras-app-root fechado caso tenha sido fechado pelo usuário enquanto carregava
+      (function observarVLibras() {
+        if (typeof MutationObserver === 'undefined') return;
+        var observer = new MutationObserver(function () {
+          var appRoot = document.getElementById('vlibras-app-root');
+          if (!vlibrasSolicitado && appRoot && appRoot.dataset && appRoot.dataset.active === 'true' && appRoot.dataset.closedByUser === 'true') {
+            appRoot.dataset.active = 'false';
+            appRoot.style.display = 'none';
+            appRoot.style.pointerEvents = 'none';
+          }
+        });
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['data-active', 'class', 'style']
+        });
+      })();
+    </script>
+    <!-- Fim do Widget VLibras -->
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

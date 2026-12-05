@@ -1,0 +1,309 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #08080b;
+    color: #e5e5ec;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-cinzel {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.font-kanji {
+  font-family: 'Noto Serif JP', serif;
+}
+
+/* Subtle Manga Halftone / Screentone Texture */
+.manga-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+.manga-dots-crimson {
+  background-image: radial-gradient(rgba(220, 38, 38, 0.1) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+.manga-dots-purple {
+  background-image: radial-gradient(rgba(168, 85, 247, 0.1) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+/* Manga Speedline Gradients & Frames */
+.manga-panel-border {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.7);
+}
+
+/* Smooth dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #08080b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #23232c;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3b2d54;
+}
+
+/* =========================================================
+   RECURSOS DE ACESSIBILIDADE (WCAG 2.1 AA/AAA)
+   ========================================================= */
+
+/* Skip to main content link */
+.skip-to-content-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: #7c3aed;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  border-radius: 0.75rem;
+  border: 2px solid #ffffff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  transition: top 0.15s ease;
+}
+
+.skip-to-content-link:focus {
+  top: 1rem;
+  outline: 3px solid #facc15;
+  outline-offset: 2px;
+}
+
+/* 1. Reduzir Animações e Movimento */
+html.a11y-reduce-motion {
+  scroll-behavior: auto !important;
+}
+
+html.a11y-reduce-motion *,
+html.a11y-reduce-motion *::before,
+html.a11y-reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* 2. Espaçamento e Tipografia para Dislexia / Baixa Visão */
+html.a11y-dyslexic body,
+html.a11y-dyslexic p,
+html.a11y-dyslexic li,
+html.a11y-dyslexic span,
+html.a11y-dyslexic button,
+html.a11y-dyslexic a,
+html.a11y-dyslexic input,
+html.a11y-dyslexic textarea {
+  font-family: Verdana, Arial, 'Plus Jakarta Sans', sans-serif !important;
+  letter-spacing: 0.04em !important;
+  word-spacing: 0.14em !important;
+}
+
+html.a11y-dyslexic p,
+html.a11y-dyslexic li {
+  line-height: 1.8 !important;
+}
+
+/* 3. Realce de Foco de Teclado e Links Sublinhados */
+html.a11y-highlight-focus a {
+  text-decoration: underline !important;
+  text-underline-offset: 4px !important;
+  text-decoration-thickness: 2px !important;
+}
+
+html.a11y-highlight-focus :focus-visible,
+html.a11y-highlight-focus button:focus,
+html.a11y-highlight-focus a:focus,
+html.a11y-highlight-focus input:focus,
+html.a11y-highlight-focus textarea:focus {
+  outline: 3px solid #facc15 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.85) !important;
+}
+
+/* 4. Modo Alto Contraste (WCAG AAA - Preto / Amarelo / Ciano) */
+html.a11y-high-contrast {
+  color-scheme: dark;
+}
+
+html.a11y-high-contrast body,
+html.a11y-high-contrast #app-shell,
+html.a11y-high-contrast #barra-acessibilidade,
+html.a11y-high-contrast header,
+html.a11y-high-contrast main,
+html.a11y-high-contrast section,
+html.a11y-high-contrast article,
+html.a11y-high-contrast details,
+html.a11y-high-contrast footer,
+html.a11y-high-contrast [role='dialog'] {
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #ffff00 !important;
+  border-color: #ffff00 !important;
+}
+
+html.a11y-high-contrast h1,
+html.a11y-high-contrast h2,
+html.a11y-high-contrast h3,
+html.a11y-high-contrast h4,
+html.a11y-high-contrast p,
+html.a11y-high-contrast li,
+html.a11y-high-contrast label,
+html.a11y-high-contrast summary,
+html.a11y-high-contrast figcaption,
+html.a11y-high-contrast span {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: initial !important;
+}
+
+html.a11y-high-contrast a,
+html.a11y-high-contrast button {
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #00ffff !important;
+  border: 2px solid #00ffff !important;
+}
+
+html.a11y-high-contrast a *,
+html.a11y-high-contrast button * {
+  color: #00ffff !important;
+}
+
+html.a11y-high-contrast a {
+  text-decoration: underline !important;
+}
+
+html.a11y-high-contrast .rounded-2xl,
+html.a11y-high-contrast .rounded-3xl,
+html.a11y-high-contrast .rounded-xl {
+  border-color: #ffff00 !important;
+}
+
+html.a11y-high-contrast input,
+html.a11y-high-contrast textarea {
+  background-color: #000000 !important;
+  color: #ffff00 !important;
+  border-color: #00ffff !important;
+}
+
+html.a11y-high-contrast input::placeholder {
+  color: #00ffff !important;
+  opacity: 0.85;
+}
+
+html.a11y-high-contrast mark {
+  background-color: #ffff00 !important;
+  color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+
+/* Zoom na imagem da HQ */
+.zoom-ativo {
+  transform: scale(1.22);
+  cursor: zoom-out;
+}
+
+/* 5. Modo Claro de Leitura (Paper Theme para Conforto Visual) */
+html.a11y-light-mode {
+  color-scheme: light;
+}
+
+html.a11y-light-mode body,
+html.a11y-light-mode #app-shell,
+html.a11y-light-mode main,
+html.a11y-light-mode section,
+html.a11y-light-mode footer {
+  background-color: #f6f4ee !important;
+  background-image: none !important;
+  color: #18181b !important;
+}
+
+html.a11y-light-mode header {
+  background-color: rgba(246, 244, 238, 0.96) !important;
+  border-color: #d4d4d8 !important;
+}
+
+html.a11y-light-mode h1,
+html.a11y-light-mode h2,
+html.a11y-light-mode h3,
+html.a11y-light-mode h4 {
+  color: #09090b !important;
+  -webkit-text-fill-color: initial !important;
+}
+
+html.a11y-light-mode p,
+html.a11y-light-mode li,
+html.a11y-light-mode span,
+html.a11y-light-mode label {
+  color: #27272a !important;
+}
+
+html.a11y-light-mode input {
+  color: #09090b !important;
+}
+
+html.a11y-light-mode input::placeholder {
+  color: #71717a !important;
+}
+
+html.a11y-light-mode mark {
+  background-color: #fef08a !important;
+  color: #09090b !important;
+  border-bottom-color: #ca8a04 !important;
+}
+
+html.a11y-light-mode [class*='bg-[#0'],
+html.a11y-light-mode [class*='bg-[#1'],
+html.a11y-light-mode [class*='bg-zinc-9'],
+html.a11y-light-mode [class*='bg-black/'],
+html.a11y-light-mode [role='dialog'] {
+  background-color: #ffffff !important;
+  border-color: #d4d4d8 !important;
+  color: #18181b !important;
+}
+
+html.a11y-light-mode pre,
+html.a11y-light-mode code {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+html.a11y-light-mode button.bg-blue-600,
+html.a11y-light-mode button.bg-blue-600 span,
+html.a11y-light-mode a.bg-red-600,
+html.a11y-light-mode a.bg-red-600 span,
+html.a11y-light-mode button.bg-gradient-to-r,
+html.a11y-light-mode button.bg-gradient-to-r span,
+html.a11y-light-mode a.bg-gradient-to-r,
+html.a11y-light-mode a.bg-gradient-to-r span {
+  color: #ffffff !important;
+}
+
+/* Oculta os botões flutuantes soltos do VLibras para mantê-los agrupados no menu de opções */
+#vlibras-access-wrapper,
+div[vw-access-button] {
+  position: fixed !important;
+  left: -9999px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

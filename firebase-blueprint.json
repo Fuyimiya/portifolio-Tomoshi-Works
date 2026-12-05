@@ -1,0 +1,1208 @@
+{
+  "entities": {
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Preferências de acessibilidade e progresso de leitura do usuário autenticado na Tomoshi Works.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "UID do usuário proprietário no Firebase Auth.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fontScale": {
+          "type": "number",
+          "description": "Escala percentual do tamanho da fonte (80 a 160)."
+        },
+        "highContrast": {
+          "type": "boolean",
+          "description": "Ativa modo de alto contraste visual."
+        },
+        "lightReadingMode": {
+          "type": "boolean",
+          "description": "Ativa tema claro de leitura para conforto visual."
+        },
+        "dyslexicSpacing": {
+          "type": "boolean",
+          "description": "Ativa espaçamento e tipografia amigável para dislexia."
+        },
+        "reduceMotion": {
+          "type": "boolean",
+          "description": "Reduz ou desativa animações e transições visuais."
+        },
+        "highlightFocus": {
+          "type": "boolean",
+          "description": "Destaca anéis de foco de teclado e links interativos."
+        },
+        "grayscale": {
+          "type": "boolean",
+          "description": "Aplica filtro monocromático em escala de cinza."
+        },
+        "readingGuide": {
+          "type": "boolean",
+          "description": "Exibe régua guia horizontal que acompanha o cursor/toque."
+        },
+        "vlibrasEnabled": {
+          "type": "boolean",
+          "description": "Ativa o suporte ao tradutor em Libras (VLibras)."
+        },
+        "speechRate": {
+          "type": "number",
+          "description": "Velocidade da síntese de voz em pt-BR (0.75 a 1.5)."
+        },
+        "hqLastPage": {
+          "type": "number",
+          "description": "Índice da última página lida na HQ A Última Lâmina (0 a 100)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de criação no servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora da última atualização no servidor."
+        }
+      },
+      "required": [
+        "uid",
+        "fontScale",
+        "highContrast",
+        "lightReadingMode",
+        "dyslexicSpacing",
+        "reduceMotion",
+        "highlightFocus",
+        "grayscale",
+        "readingGuide",
+        "vlibrasEnabled",
+        "speechRate",
+        "hqLastPage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectBookmark": {
+      "title": "ProjectBookmark",
+      "description": "Favorito ou anotação pessoal de estudo em um projeto acadêmico da Fatec Jahu.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "UID do usuário proprietário no Firebase Auth.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Identificador do projeto acadêmico favoritado.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectTitle": {
+          "type": "string",
+          "description": "Título do projeto favoritado.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "subject": {
+          "type": "string",
+          "description": "Disciplina da Fatec Jahu relacionada.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "note": {
+          "type": "string",
+          "description": "Anotação pessoal opcional do usuário.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de criação no servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora da última atualização no servidor."
+        }
+      },
+      "required": [
+        "uid",
+        "projectId",
+        "projectTitle",
+        "subject",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioAdmin": {
+      "title": "StudioAdmin",
+      "description": "Registro de administrador autorizado no painel da Tomoshi Works, indexado pelo UID do Firebase Authentication.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "UID do administrador no Firebase Auth.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "description": "E-mail verificado do administrador.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nome de exibição do administrador.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "description": "Nível de função administrativa.",
+          "enum": ["owner", "admin"]
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Indica se o acesso administrativo está ativo."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de criação no servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora da última atualização no servidor."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "role",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioSettings": {
+      "title": "StudioSettings",
+      "description": "Informações institucionais, textos de destaque, bio do criador, imagens e rodapé da Tomoshi Works.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador da configuração (ex: main).",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Nome do estúdio.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Frase-slogan principal.",
+          "minLength": 2,
+          "maxLength": 220
+        },
+        "heroBannerSubtitle": {
+          "type": "string",
+          "description": "Prefixo do banner de lançamento no Hero.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "heroBannerTitle": {
+          "type": "string",
+          "description": "Título do banner de lançamento no Hero.",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "heroDescription": {
+          "type": "string",
+          "description": "Descrição introdutória exibida no Hero.",
+          "minLength": 10,
+          "maxLength": 1200
+        },
+        "heroCoverImage": {
+          "type": "string",
+          "description": "URL ou caminho da imagem de fundo do Hero.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "aboutTitle": {
+          "type": "string",
+          "description": "Título da seção Sobre a Tomoshi Works.",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "aboutText": {
+          "type": "string",
+          "description": "Manifesto e texto principal sobre o estúdio.",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "creator": {
+          "type": "string",
+          "description": "Nome público do criador ou selo.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "creatorImage": {
+          "type": "string",
+          "description": "URL ou caminho da foto do criador.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "bioLine1": {
+          "type": "string",
+          "description": "Linha principal de apresentação do autor.",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "bioLine2": {
+          "type": "string",
+          "description": "Linha secundária de apresentação do autor.",
+          "minLength": 0,
+          "maxLength": 220
+        },
+        "area": {
+          "type": "string",
+          "description": "Área de atuação do estúdio.",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "identity": {
+          "type": "string",
+          "description": "Identidade editorial do estúdio.",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "footerQuote": {
+          "type": "string",
+          "description": "Citação exibida no rodapé.",
+          "minLength": 2,
+          "maxLength": 220
+        },
+        "copyright": {
+          "type": "string",
+          "description": "Texto de direitos autorais no rodapé.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Define se as configurações estão ativas no site público."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora da última atualização no servidor."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "tagline",
+        "heroBannerSubtitle",
+        "heroBannerTitle",
+        "heroDescription",
+        "heroCoverImage",
+        "aboutTitle",
+        "aboutText",
+        "creator",
+        "creatorImage",
+        "bioLine1",
+        "bioLine2",
+        "area",
+        "identity",
+        "footerQuote",
+        "copyright",
+        "published",
+        "updatedAt"
+      ]
+    },
+    "FatecProjectRecord": {
+      "title": "FatecProjectRecord",
+      "description": "Projeto acadêmico da Fatec Jahu gerenciável pelo painel administrativo.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Slug único do projeto.",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Título do trabalho acadêmico.",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Subtítulo do projeto.",
+          "minLength": 0,
+          "maxLength": 240
+        },
+        "category": {
+          "type": "string",
+          "description": "Disciplina / matéria da Fatec Jahu.",
+          "enum": [
+            "Bancos de Dados & SQL",
+            "Engenharia de Software & Modelagem",
+            "Design Digital & Front-End",
+            "Programação Web & Back-End",
+            "Inteligência Artificial & Computação Visual",
+            "Segurança da Informação & Redes",
+            "Encontrabilidade & Arquitetura da Informação",
+            "Lógica de Programação & Algoritmos"
+          ]
+        },
+        "subject": {
+          "type": "string",
+          "description": "Nome da disciplina.",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "professor": {
+          "type": "string",
+          "description": "Docente orientador (opcional).",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "course": {
+          "type": "string",
+          "description": "Curso acadêmico.",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "institution": {
+          "type": "string",
+          "description": "Instituição de ensino.",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "author": {
+          "type": "string",
+          "description": "Autor do trabalho.",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "description": "Descrição técnica completa do projeto.",
+          "minLength": 10,
+          "maxLength": 3000
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Lista de até 12 destaques técnicos."
+        },
+        "technologies": {
+          "type": "array",
+          "description": "Lista de até 15 tecnologias utilizadas."
+        },
+        "codeSnippet": {
+          "type": "string",
+          "description": "Trecho de código opcional.",
+          "minLength": 0,
+          "maxLength": 8000
+        },
+        "codeLanguage": {
+          "type": "string",
+          "description": "Linguagem do trecho de código.",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "diagramImage": {
+          "type": "string",
+          "description": "Imagem ou diagrama principal do projeto.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "galleryImages": {
+          "type": "array",
+          "description": "Galeria opcional com até 20 URLs de imagens."
+        },
+        "pdfPath": {
+          "type": "string",
+          "description": "Caminho ou URL do documento PDF.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "githubUrl": {
+          "type": "string",
+          "description": "URL opcional do repositório GitHub.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "date": {
+          "type": "string",
+          "description": "Período ou semestre do projeto.",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Define se o projeto é visível no site público."
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Ordem de exibição (0 a 999)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de criação no servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora da última atualização no servidor."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "subtitle",
+        "category",
+        "subject",
+        "professor",
+        "course",
+        "institution",
+        "author",
+        "description",
+        "highlights",
+        "technologies",
+        "codeSnippet",
+        "codeLanguage",
+        "diagramImage",
+        "galleryImages",
+        "pdfPath",
+        "githubUrl",
+        "date",
+        "published",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SocialLinkRecord": {
+      "title": "SocialLinkRecord",
+      "description": "Rede social, canal ou perfil oficial da Tomoshi Works gerenciável pelo painel administrativo.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador único da rede social.",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Nome do canal ou perfil.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "platform": {
+          "type": "string",
+          "description": "Plataforma social.",
+          "enum": ["YouTube", "Instagram", "TikTok", "Kwai", "GitHub", "Outro"]
+        },
+        "group": {
+          "type": "string",
+          "description": "Seção de agrupamento na aba Redes Sociais.",
+          "enum": ["professional", "channel", "editorial", "partner"]
+        },
+        "url": {
+          "type": "string",
+          "description": "Link completo do perfil ou canal.",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "handle": {
+          "type": "string",
+          "description": "Arroba ou identificador público (@).",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "description": "Descrição do perfil ou canal.",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "ctaText": {
+          "type": "string",
+          "description": "Texto do botão de acesso.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "isPrimary": {
+          "type": "boolean",
+          "description": "Marca destaque principal."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Define se o link aparece no site público."
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Ordem de exibição (0 a 999)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de criação no servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora da última atualização no servidor."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "platform",
+        "group",
+        "url",
+        "handle",
+        "description",
+        "ctaText",
+        "isPrimary",
+        "published",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "E-mail cadastrado por visitantes para receber novidades e lançamentos da Tomoshi Works.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Endereço de e-mail do inscrito.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "source": {
+          "type": "string",
+          "description": "Origem do cadastro no site.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de criação no servidor."
+        }
+      },
+      "required": [
+        "email",
+        "source",
+        "createdAt"
+      ]
+    },
+    "StudioProposal": {
+      "title": "StudioProposal",
+      "description": "Proposta artística, comercial ou de parceria enviada ao estúdio Tomoshi Works.",
+      "type": "object",
+      "properties": {
+        "senderName": {
+          "type": "string",
+          "description": "Nome ou marca do remetente.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "senderEmail": {
+          "type": "string",
+          "description": "E-mail para retorno do contato.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "proposalType": {
+          "type": "string",
+          "description": "Categoria da proposta.",
+          "enum": [
+            "Parceria ou Divulgação",
+            "Projeto em Mangá / Roteiro",
+            "Comissão de Ilustração",
+            "Conteúdo para Animes",
+            "Outro"
+          ],
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "message": {
+          "type": "string",
+          "description": "Descrição detalhada da proposta.",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "description": "Status de acompanhamento da proposta pelo estúdio.",
+          "enum": [
+            "nova",
+            "em_analise",
+            "respondida"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de criação no servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora da última atualização no servidor."
+        }
+      },
+      "required": [
+        "senderName",
+        "senderEmail",
+        "proposalType",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkComment": {
+      "title": "WorkComment",
+      "description": "Comentário e avaliação pública de leitor autenticado sobre uma obra do estúdio.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "UID do autor do comentário no Firebase Auth.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Nome público de exibição do leitor.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "workId": {
+          "type": "string",
+          "description": "Identificador da obra comentada.",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Nota de 1 a 5 atribuída pelo leitor."
+        },
+        "content": {
+          "type": "string",
+          "description": "Texto do comentário sobre a obra.",
+          "minLength": 3,
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de criação no servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora da última atualização no servidor."
+        }
+      },
+      "required": [
+        "uid",
+        "authorName",
+        "workId",
+        "rating",
+        "content",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioWork": {
+      "title": "StudioWork",
+      "description": "Obra, HQ, mangá ou projeto editorial gerenciado pelo dono da Tomoshi Works.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador único da obra (slug).",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Título principal da obra.",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "japaneseTitle": {
+          "type": "string",
+          "description": "Título opcional em japonês.",
+          "minLength": 0,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "description": "Categoria editorial da obra.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Frase de destaque ou subtítulo da obra.",
+          "minLength": 0,
+          "maxLength": 220
+        },
+        "synopsis": {
+          "type": "string",
+          "description": "Sinopse completa da obra.",
+          "minLength": 10,
+          "maxLength": 2500
+        },
+        "coverImage": {
+          "type": "string",
+          "description": "Caminho ou URL da imagem de capa.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "description": "Situação da obra no catálogo.",
+          "enum": [
+            "Obra Principal",
+            "Em Desenvolvimento",
+            "Conceito",
+            "Publicado"
+          ]
+        },
+        "stage": {
+          "type": "string",
+          "description": "Etapa atual de produção ou publicação.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "genres": {
+          "type": "array",
+          "description": "Lista de até 8 gêneros ou temas da obra."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Define se a obra está publicada visivelmente no site."
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Ordem de exibição no portfólio (0 a 999)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de criação no servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora da última atualização no servidor."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "japaneseTitle",
+        "category",
+        "tagline",
+        "synopsis",
+        "coverImage",
+        "status",
+        "stage",
+        "genres",
+        "published",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioCharacter": {
+      "title": "StudioCharacter",
+      "description": "Personagem oficial das obras e universos da Tomoshi Works.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador único do personagem (slug).",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workId": {
+          "type": "string",
+          "description": "Identificador da obra à qual o personagem pertence.",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Nome do personagem.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "japaneseName": {
+          "type": "string",
+          "description": "Nome ou título em japonês.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "description": "Papel narrativo ou título do personagem.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "description": "Biografia e descrição do personagem.",
+          "minLength": 10,
+          "maxLength": 1500
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Caminho ou URL da arte oficial do personagem.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "traits": {
+          "type": "array",
+          "description": "Lista de até 10 características marcantes."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Define se o personagem aparece no catálogo público."
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Ordem de exibição no elenco (0 a 999)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de criação no servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora da última atualização no servidor."
+        }
+      },
+      "required": [
+        "id",
+        "workId",
+        "name",
+        "japaneseName",
+        "role",
+        "description",
+        "imageUrl",
+        "traits",
+        "published",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioArticle": {
+      "title": "StudioArticle",
+      "description": "Artigo, nota de bastidores, lore ou texto editorial publicado pelo dono do estúdio.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador único do artigo (slug).",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Título do artigo.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Subtítulo ou linha de apoio.",
+          "minLength": 0,
+          "maxLength": 220
+        },
+        "category": {
+          "type": "string",
+          "description": "Categoria editorial do artigo.",
+          "enum": [
+            "Bastidores",
+            "Processo Criativo",
+            "Lore & Universo",
+            "Anúncio Oficial",
+            "Artigo Técnico"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "description": "Resumo curto para cards e listagens.",
+          "minLength": 10,
+          "maxLength": 500
+        },
+        "content": {
+          "type": "string",
+          "description": "Corpo completo do artigo.",
+          "minLength": 20,
+          "maxLength": 8000
+        },
+        "coverImage": {
+          "type": "string",
+          "description": "Caminho ou URL da imagem de capa do artigo.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Nome do autor do artigo.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "readTimeMinutes": {
+          "type": "number",
+          "description": "Tempo estimado de leitura em minutos (1 a 120)."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Lista de até 8 palavras-chave do artigo."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Define se o artigo está publicado no site."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de criação no servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora da última atualização no servidor."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "subtitle",
+        "category",
+        "summary",
+        "content",
+        "coverImage",
+        "authorName",
+        "readTimeMinutes",
+        "tags",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Registro imutável de auditoria administrativa para criações, edições, publicações e remoções no estúdio.",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "description": "UID do administrador autenticado que executou a alteração.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorEmail": {
+          "type": "string",
+          "description": "E-mail verificado do administrador responsável pela alteração.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "description": "Nome de exibição do administrador no momento da ação.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "entityType": {
+          "type": "string",
+          "description": "Tipo de conteúdo modificado.",
+          "enum": [
+            "work",
+            "character",
+            "article",
+            "settings",
+            "fatec_project",
+            "social_link",
+            "admin"
+          ]
+        },
+        "entityId": {
+          "type": "string",
+          "description": "Identificador (slug) da entidade alterada.",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "entityTitle": {
+          "type": "string",
+          "description": "Título ou nome legível do item modificado.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "action": {
+          "type": "string",
+          "description": "Operação executada no catálogo.",
+          "enum": [
+            "create",
+            "update",
+            "publish",
+            "unpublish",
+            "delete",
+            "seed"
+          ]
+        },
+        "details": {
+          "type": "string",
+          "description": "Resumo curto sobre o contexto da alteração.",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora exata registrada no servidor."
+        }
+      },
+      "required": [
+        "actorUid",
+        "actorEmail",
+        "actorName",
+        "entityType",
+        "entityId",
+        "entityTitle",
+        "action",
+        "details",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserPreferences"
+      },
+      "description": "Armazena configurações individuais de acessibilidade e progresso de leitura do usuário autenticado."
+    },
+    "/users/{userId}/bookmarks/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/ProjectBookmark"
+      },
+      "description": "Subcoleção de projetos acadêmicos da Fatec Jahu salvos e anotados pelo usuário."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "#/entities/StudioAdmin"
+      },
+      "description": "Lista de administradores autorizados indexada pelo UID do Firebase Authentication."
+    },
+    "/studio_settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/StudioSettings"
+      },
+      "description": "Configurações institucionais, bio, capa Hero e textos da Tomoshi Works."
+    },
+    "/fatec_projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/FatecProjectRecord"
+      },
+      "description": "Projetos acadêmicos da Fatec Jahu gerenciáveis no painel administrativo."
+    },
+    "/social_links/{linkId}": {
+      "schema": {
+        "$ref": "#/entities/SocialLinkRecord"
+      },
+      "description": "Canais e perfis oficiais das redes sociais da Tomoshi Works."
+    },
+    "/subscribers/{subscriberId}": {
+      "schema": {
+        "$ref": "#/entities/NewsletterSubscriber"
+      },
+      "description": "Cadastros de e-mail para recebimento de novidades e lançamentos da Tomoshi Works."
+    },
+    "/proposals/{proposalId}": {
+      "schema": {
+        "$ref": "#/entities/StudioProposal"
+      },
+      "description": "Propostas comerciais, parcerias e mensagens enviadas ao estúdio."
+    },
+    "/comments/{commentId}": {
+      "schema": {
+        "$ref": "#/entities/WorkComment"
+      },
+      "description": "Avaliações e comentários públicos dos leitores sobre a HQ e obras do estúdio."
+    },
+    "/works/{workId}": {
+      "schema": {
+        "$ref": "#/entities/StudioWork"
+      },
+      "description": "Obras, HQs e projetos editoriais gerenciados no painel administrativo do dono do estúdio."
+    },
+    "/characters/{characterId}": {
+      "schema": {
+        "$ref": "#/entities/StudioCharacter"
+      },
+      "description": "Personagens oficiais do universo Tomoshi Works gerenciados pelo administrador."
+    },
+    "/articles/{articleId}": {
+      "schema": {
+        "$ref": "#/entities/StudioArticle"
+      },
+      "description": "Artigos, notas editoriais e textos de bastidores gerenciados pelo administrador."
+    },
+    "/audit_logs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/AuditLogEntry"
+      },
+      "description": "Trilha de auditoria administrativa imutável (append-only) com autoria e timestamp do servidor."
+    }
+  }
+}
